@@ -1,0 +1,11 @@
+require('../panchang.js');
+const P=globalThis.KCPanchang, p=P.kashi(), A=P.Astro;
+console.log('moon',A.moonLongitude(2448724.5).toFixed(6),'sun',A.sunLongitude(2448908.5).toFixed(5));
+const dw=p.day('2026-11-08'); console.log('diwali',dw.tithi,P.MONTHS[dw.purnimantaMonth],dw.vikramSamvat,dw.sunrise);
+console.log('vs 2026-01-01',p.day('2026-01-01').vikramSamvat,'adhik 05-20',p.day('2026-05-20').adhik,'holi',P.label(p.day('2026-03-03')));
+const REF=[["2026-01-14","Makar"],["2026-01-23","Vasant"],["2026-02-15","Maha Shivratri"],["2026-03-03","Holika"],["2026-03-04","Holi"],["2026-03-19","Chaitra Navratri"],["2026-03-21","Id-ul-Fitr"],["2026-03-26","Ram Navami"],["2026-03-31","Mahavir"],["2026-04-03","Good Friday"],["2026-04-05","Easter"],["2026-05-01","Buddha"],["2026-05-27","Id-ul-Zuha"],["2026-06-26","Muharram"],["2026-07-16","Jagannath"],["2026-08-26","Milad"],["2026-08-28","Raksha"],["2026-09-04","Krishna Janmashtami"],["2026-09-14","Ganesh"],["2026-10-19","Durga Ashtami"],["2026-10-20","Maha Navami"],["2026-10-20","Vijayadashami"],["2026-10-29","Karwa"],["2026-11-08","Narak"],["2026-11-08","Diwali"],["2026-11-11","Bhai Dooj"],["2026-11-15","Chhath"],["2026-11-24","Kartik Purnima"],["2027-01-14","Makar"],["2027-03-06","Maha Shivratri"],["2027-03-10","Id-ul-Fitr"],["2027-03-22","Holika"],["2027-03-23","Holi"],["2027-03-26","Good Friday"],["2027-04-07","Chaitra Navratri"],["2027-04-15","Ram Navami"],["2027-04-19","Mahavir"],["2027-05-17","Id-ul-Zuha"],["2027-05-20","Buddha"],["2027-06-16","Muharram"],["2027-08-17","Raksha"],["2027-08-25","Krishna Janmashtami"],["2027-09-04","Ganesh"],["2027-10-08","Maha Navami"],["2027-10-09","Vijayadashami"],["2027-10-18","Karwa"],["2027-10-29","Diwali"],["2027-11-04","Chhath"],["2027-11-14","Kartik Purnima"]];
+let ok=0,miss=[];for(const [d,n] of REF){ if(p.holidays(+d.slice(0,4)).some(h=>h.name.startsWith(n)&&h.date===d)) ok++; else miss.push(d+' '+n)}
+console.log('matched',ok,'of',REF.length,miss);
+let bad=0;for(let y=2026;y<=2030;y++)for(let m=1;m<=12;m++){const c=p.holidaysIn(y,m).filter(h=>h.name.endsWith('Ekadashi')).length;if(c<1||c>3)bad++}
+console.log('ekadashi months bad',bad, 'easter',P.easter(2026),P.easter(2027));
+const t0=Date.now(); p.holidays(2028); console.log('year compute ms',Date.now()-t0);

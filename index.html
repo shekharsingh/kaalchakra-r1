@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=240, height=282, initial-scale=1, user-scalable=no">
+<title>KaalChakra</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="back" title="Back">↩</button>
+    <button id="prev" title="Previous">‹</button>
+    <div id="title"></div>
+    <button id="next" title="Next">›</button>
+    <button id="today" title="Today">◉</button>
+    <button id="menu" title="More">☰</button>
+  </header>
+  <div id="tabs"></div>
+  <main id="main"></main>
+</div>
+<div class="sheet" id="sheet"></div>
+<div id="toast"></div>
+<input type="file" id="file" accept=".txt,text/plain" hidden>
+<script src="panchang.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
