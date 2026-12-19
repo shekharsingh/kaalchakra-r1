@@ -33,7 +33,7 @@
   const FONTS = { SANS: ['Sans', 'system-ui,sans-serif'], SERIF: ['Serif', 'Georgia,serif'], MONO: ['Mono', 'ui-monospace,monospace'], CASUAL: ['Casual', '"Comic Sans MS","Chalkboard SE",casual,cursive'], CURSIVE: ['Cursive', '"Segoe Script","Brush Script MT",cursive'], CONDENSED: ['Condensed', '"Arial Narrow","Roboto Condensed",sans-serif-condensed,sans-serif'] };
   function applyTheme() {
     let id = R.palette;
-    if (id === 'classic') { const m = R.themeMode; id = m === 'DARK' || (m === 'SYSTEM' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'classic-dark' : 'classic-light'; }
+    if (id === 'classic') { const m = ['SYSTEM', 'LIGHT', 'DARK'].includes(R.themeMode) ? R.themeMode : 'SYSTEM'; id = m === 'DARK' || (m === 'SYSTEM' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'classic-dark' : 'classic-light'; }
     const t = TH.find(x => x[0] === id) || TH[0], st = document.documentElement.style;
     t[3].split(' ').forEach((c, i) => st.setProperty('--' + VARS[i], '#' + c));
     t[4].split(' ').forEach((c, i) => st.setProperty('--q' + (i + 1), '#' + c));
@@ -451,7 +451,7 @@
       <label class="row small"><input type="checkbox" data-setflag="journalOffered"${R.journalOffered ? ' checked' : ''}> Offer a journal on the Reflect page</label>
       <h2>Years</h2><div class="small">${R.years().join(' · ')}</div>${act('addyear', '+ Add ' + (R.maxYear + 1), 'link')}
       <h2>Backup</h2><p class="small muted">Same backup file as KaalChakra for Android (and Rojana Planner backups). Importing replaces everything on this r1.</p>
-      ${act('importbundled', 'Import phone backup (kaalchakra-backup.txt)', 'btn alt')}<div style="height:4px"></div>${act('importurl', 'Import from link…', 'btn alt')}<div style="height:4px"></div>${act('importfile', 'Import file… (browser only)', 'btn alt')}<div style="height:4px"></div>${act('export', 'Export backup', 'btn')}
+      ${act('importbundled', 'Import phone backup', 'btn alt')}<div style="height:4px"></div>${act('importurl', 'Import from link…', 'btn alt')}<div style="height:4px"></div>${act('importfile', 'Import file… (browser only)', 'btn alt')}<div style="height:4px"></div>${act('export', 'Export backup', 'btn')}
       <p class="small muted" style="margin-top:4px">${S.size()} entries stored on this device.</p>${act('erase', 'Erase all data', 'link')}
       <h2>About</h2><p class="small">KaalChakra for rabbit r1 · from KaalChakra 1.6.0 for Android · Vrishali Labs · support@vrishalilabs.com</p>
       <p class="small muted">Wheel: scroll · side button: today · hold side button: back · swipe ←/→: previous/next page. Google sync, app lock, watch and voice features stay on the phone app; text formatting from the phone is kept but shown as plain text.</p>`;
@@ -507,7 +507,28 @@
     theme(id) { R.palette = id; render(); }, mode(m) { R.themeMode = m; render(); }, font(f) { R.font = f; render(); },
     scale(d) { R.textScale = R.textScale + d; render(); }, 'water-goal'(d) { R.waterGoal = R.waterGoal + d; render(); },
     addyear() { toast('Added ' + R.addNextYear()); render(); },
-    importbundled() { confirmBox('Importing replaces everything on this r1 with the backup from your phone. Continue?', 'Import', () => importFrom('kaalchakra-backup.txt?' + Date.now())); },
+    async importbundled() {
+      try {
+        const r = await fetch('kaalchakra-backup.lock?' + Date.now(), { cache: 'no-store' });
+        if (r.ok) { A.unlock.locked = await r.json(); return A.unlock(); }
+      } catch (e) { }
+      confirmBox('Importing replaces everything on this r1 with the backup from your phone. Continue?', 'Import', () => importFrom('kaalchakra-backup.txt?' + Date.now()));
+    },
+    unlock() {
+      sheet('Unlock phone backup', `<p class="small">Your backup on the site is locked. Type its passphrase to import it.</p><p class="small muted">Importing replaces everything on this r1.</p><input type="text" id="pass" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Passphrase"><div class="flex"><button class="btn alt" data-act="closesheet">Cancel</button><button class="btn" data-act="unlockgo">Unlock & import</button></div>`);
+      setTimeout(() => { const i = $('#pass'); if (i) i.focus(); }, 60);
+    },
+    async unlockgo() {
+      const pass = ($('#pass').value || '').trim().toLowerCase(), L0 = A.unlock.locked; if (!pass) return toast('Type the passphrase');
+      toast('Unlocking…');
+      try {
+        const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), cs = crypto.subtle;
+        const base = await cs.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+        const key = await cs.deriveKey({ name: 'PBKDF2', salt: b(L0.salt), iterations: L0.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const txt = new TextDecoder().decode(await cs.decrypt({ name: 'AES-GCM', iv: b(L0.iv) }, key, b(L0.data)));
+        closeSheet(); doImport(txt);
+      } catch (e) { toast('Wrong passphrase — try again'); }
+    },
     importurl() {
       sheet('Import from link', `<p class="small muted">Importing replaces everything on this r1.</p><input type="text" id="url" placeholder="https://…/kaalchakra-backup.txt" value="${esc(K.text('s|r1|lastUrl'))}"><div class="flex"><button class="btn alt" data-act="closesheet">Cancel</button><button class="btn" data-act="importurlgo">Import</button></div>`);
     },

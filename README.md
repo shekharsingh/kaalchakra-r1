@@ -30,6 +30,12 @@ decisions, week planner, search, backup) · `app.js` (screens) · `icon.png` · 
 ## Install
 Host this folder on HTTPS (GitHub Pages), open `qr.html` there and scan the code with the r1.
 
+## Your phone data (locked)
+`kaalchakra-backup.lock` on the site is your phone backup locked with a passphrase (AES-256-GCM, PBKDF2-SHA256 600,000 rounds),
+so it is unreadable without the passphrase. On the r1: ☰ → Settings → **Import phone backup** → type the passphrase.
+To lock a newer backup: `node tools/lock_backup.js KaalChakra-backup.txt "<passphrase>"`, then replace `kaalchakra-backup.lock`.
+The plain backup stays on your PC only (`*backup*.txt` is never committed).
+
 ## Import your phone data
 Phone: KaalChakra → Settings → Backup → Export. Then on the r1: ☰ → Settings → **Import from link…** (any https link to the file),
 or name it `kaalchakra-backup.txt`, put it next to `index.html` on the host and use **Import phone backup**. Importing replaces
