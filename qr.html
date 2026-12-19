@@ -6,7 +6,7 @@
 <label>App link<input id="u"></label><div id="q"></div>
 <script>
 const base=location.href.replace(/qr\.html.*$/,'');document.getElementById('u').value=base+'index.html';
-function draw(){const url=document.getElementById('u').value;const payload=JSON.stringify({title:'KaalChakra',url,description:'Planner · Journal · Life — with Kashi panchang',iconUrl:base+'icon.png',themeColor:'#C8641B'});
+function draw(){const url=document.getElementById('u').value;const payload=JSON.stringify({title:'KaalChakra',url,description:'Planner, journal and life organiser with Kashi panchang',iconUrl:base+'icon.png',themeColor:'#C8641B'});
 document.getElementById('q').innerHTML='';new QRCode(document.getElementById('q'),{text:payload,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});}
 document.getElementById('u').oninput=draw;draw();
 </script></body></html>
